@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desafío</title>
-<meta name="claude:search" content="Desafío v2 is a clickable phone prototype of an app for friend groups who play five-a-side football. You confirm five starters for a game, add backups, check there is a goalkeeper, answer and send challenges to other teams, enter the result and see a ladder. It looks like a green football-pitch phone screen, in Spanish with an English switch. A team challenge and match organiser prototype with sample data.">
+<meta name="description" content="Desafío v2.1 is a clickable phone prototype of an app for friend groups who play five-a-side football. You confirm five starters for a game, add backups, check there is a goalkeeper, answer and send challenges to other teams, enter the result and see a ladder. It looks like a green football-pitch phone screen, in Spanish with an English switch. A team challenge and match organiser prototype with sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -270,14 +270,14 @@ function setup(){const l=L();sheet(`<h3 style="font-size:28px">${esc(l.setupT)}<
  <button class="choice" data-act="mode" data-m="sin"><b>${esc(l.withoutT)}</b>${esc(l.withoutD)}</button>
  <button class="choice" data-act="mode" data-m="nose"><b>${esc(l.undecided)}</b>${esc(l.undecidedD)}</button>`)}
 function sheet(html){$("sheet").innerHTML=html?`<div class="sheet"><div role="dialog" aria-modal="true">${html}</div></div>`:""}
-function labels(){const l=L();$("reset").textContent=l.resetB;$("ver").title=l.verT;$("ver").setAttribute("aria-label","v2. "+l.verT)}
+function labels(){const l=L();$("reset").textContent=l.resetB;$("ver").title=l.verT;$("ver").setAttribute("aria-label","v2.1. "+l.verT)}
 function render(focus){bar();nav();$("body").innerHTML={team:teamView,chal:chalView,match:matchView,table:tableView}[s.tab]();if(!s.mode&&!$("sheet").innerHTML)setup();
  if(focus){const el=$("body").querySelector(focus);if(el)el.focus({preventScroll:true})}}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=L(),a=b.dataset.act;
  if(b.dataset.tab){s.tab=b.dataset.tab;log("tab: "+s.tab);toast("");render();return}
  if(b.id==="es"||b.id==="en"){lang=b.id;if(!s.mode)sheet("");$("es").setAttribute("aria-pressed",lang==="es");$("en").setAttribute("aria-pressed",lang==="en");document.documentElement.lang=lang;labels();toast("");render();return}
  if(b.id==="reset"){s=fresh();save();sheet("");toast("");render();return}
- if(b.id==="ver"){const txt="second,event\n"+s.log.map(r=>`${r[0]},"${String(r[1]).replace(/"/g,'""')}"`).join("\n");navigator.clipboard.writeText(txt).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="v2",1200)}).catch(()=>{});return}
+ if(b.id==="ver"){const txt="second,event\n"+s.log.map(r=>`${r[0]},"${String(r[1]).replace(/"/g,'""')}"`).join("\n");navigator.clipboard.writeText(txt).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="v2.1",1200)}).catch(()=>{});return}
  switch(a){
  case"mode":{const v=$("tn").value.trim();if(v)s.name=v;s.mode=b.dataset.m;log("ladder choice: "+(s.mode==="tabla"?"WITH ladder":s.mode==="sin"?"NO ladder":"not sure (ladder on by default)"));sheet("");render();break}
  case"go":setSt("me","ok");render('[data-act="go"]');toast(noteText());break;
