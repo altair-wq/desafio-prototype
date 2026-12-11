@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafío prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped phone app for porteño friend groups, plus a calm researcher bench beside it
+   IDEA: the pitch at night - chalk lines on grass, a yellow training bib as the accent
+   PICTURE: the working phone prototype itself, large, top of page
+   COLOUR and TYPE: pitch green, chalk white, bib yellow; Barlow Condensed (kit numbers) + Barlow
+   LAYOUT: phone left, test bench right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ec,#0c1410);--ink:light-dark(#13201a,#e7efe9);--muted:light-dark(#566a5e,#9fb3a6);--card:light-dark(#fff,#15211b);--line:light-dark(#d6e0d8,#24352c);--pitch:#0f4d32;--pitch2:#0b3a26;--chalk:#f3f6f1;--bib:#ffd23f;--warn:#e2672b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--ink);padding:10px 16px;min-height:44px}
+.lang button[aria-pressed=true]{background:var(--pitch);color:var(--chalk)}
+/* phone */
+.phone{position:sticky;top:16px;background:#111;border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.screen{position:relative;height:min(780px,calc(100vh - 60px));min-height:600px;border-radius:34px;overflow:hidden;background:var(--chalk);color:#13201a;display:flex;flex-direction:column}
+.bar{background:var(--pitch);color:var(--chalk);padding:18px 18px 14px;background-image:linear-gradient(90deg,transparent 49.6%,rgba(255,255,255,.18) 49.6% 50.4%,transparent 50.4%),radial-gradient(circle at 50% 120%,transparent 54px,rgba(255,255,255,.18) 55px 57px,transparent 58px)}
+.bar small{opacity:.8}.bar h2{font-size:30px;letter-spacing:.3px}
+.streak{display:inline-flex;gap:6px;align-items:center;background:var(--bib);color:#13201a;border-radius:999px;padding:3px 10px;font-weight:600;font-size:14px;margin-top:6px}
+.body{flex:1;overflow-y:auto;padding:14px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d6e0d8;background:#fff}
+.nav button{border:0;background:none;padding:10px 4px 12px;min-height:56px;color:#566a5e;font-size:13px;font-weight:600}
+.nav button[aria-current=page]{color:var(--pitch);box-shadow:inset 0 3px 0 var(--pitch)}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 #d6e0d8}
+.card h3{font-size:22px}
+.meta{color:#566a5e;font-size:14px}
+.prog{height:12px;background:#e3ebe5;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--pitch);transition:width .4s}
+.big{font-family:"Barlow Condensed";font-size:40px;font-weight:800}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;min-height:48px;font-weight:600;background:var(--pitch);color:var(--chalk);margin-top:8px}
+.btn.alt{background:#e3ebe5;color:#13201a}.btn.bib{background:var(--bib);color:#13201a}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ros{list-style:none;margin:0;padding:0}
+.ros li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef2ec;font-size:15px}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ok{background:#d8efe0;color:#0f4d32}.pend{background:#fff3c4;color:#6a5200}.no{background:#fbe1d5;color:#8a3410}
+.rel{color:#566a5e;font-size:13px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;border-bottom:1px solid #eef2ec;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#fff8d6;font-weight:600}
+.sheet{position:absolute;inset:0;background:rgba(10,20,15,.5);display:flex;align-items:flex-end}
+.sheet>div{background:var(--chalk);width:100%;border-radius:22px 22px 0 0;padding:18px;max-height:85%;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}.prog i{transition:none}}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:16px Barlow;padding:10px;border:1px solid #c9d6cc;border-radius:10px;background:#fff;color:#13201a;min-height:44px}
+.wa{background:#dcf8c6;border-radius:12px;padding:12px;white-space:pre-wrap;font-size:15px}
+.choice{display:block;text-align:left;width:100%;border:2px solid #d6e0d8;background:#fff;border-radius:14px;padding:14px;margin-top:10px;color:#13201a}
+.choice:hover{border-color:var(--pitch)}.choice b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.score input{text-align:center;font-size:28px;font-weight:700}
+.note{font-size:12px;color:#566a5e;margin-top:6px}
+/* bench */
+.bench h2{font-size:30px;margin-bottom:6px}
+.bench section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.tasks{list-style:none;padding:0;margin:8px 0 0}
+.tasks li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tasks .chk{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.tasks li.done .chk{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.log{max-height:260px;overflow:auto;font-size:14px;border-top:1px solid var(--line);margin-top:8px}
+.log div{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log span{color:var(--muted);font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px}
+.bench p,.bench li{color:var(--ink)}.bench .m{color:var(--muted);font-size:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;max-width:420px;margin:0 auto;width:100%}}
+@media(max-width:420px){.phone{padding:6px;border-radius:30px}.screen{border-radius:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="h1"></h1>
+      <p id="sub"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="es" aria-pressed="true">ES</button><button id="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="phone"><div class="screen" id="screen">
+    <div class="bar" id="bar"></div>
+    <div class="body" id="body"></div>
+    <nav class="nav" id="nav"></nav>
+    <div id="sheet"></div>
+  </div></div>
+
+  <aside class="bench">
+    <section>
+      <h2 id="bTitle"></h2>
+      <p class="m" id="bIntro"></p>
+      <ul class="tasks" id="tasks"></ul>
+    </section>
+    <section>
+      <h2 id="lTitle"></h2>
+      <p class="m" id="lIntro"></p>
+      <div class="tools">
+        <button id="copy"></button><button id="reset"></button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2 id="qTitle"></h2>
+      <ol id="qs"></ol>
+      <p class="m" id="sample"></p>
+    </section>
+  </aside>
+</div>
+
+<script>
+{
+const T={
+es:{h1:"Desafío: prototipo para probar",sub:"Tu grupo de amigos se vuelve un equipo, desafía a otros equipos y confirma el partido. Tocá el teléfono como si fuera tu grupo.",
+team:"Equipo",chal:"Desafíos",match:"Partido",table:"Tabla",
+streakT:n=>`${n} partidos seguidos jugados`,next:"Próximo partido",vs:"vs",when:"Jue 19:00 · Cancha Parque (ejemplo) · ~ARS 6.000 c/u",
+conf:(a,b)=>`${a} de ${b} confirmados`,cut:"Corte: miércoles 22:00. Si no llegan a 10, se avisa al rival.",
+iGo:"Voy",iCant:"No puedo",remind:"Mandar recordatorio al grupo de WhatsApp",roster:"Plantel",
+rel:(a,b)=>`fue ${a} de ${b}`,okT:"confirmó",pendT:"pendiente",noT:"no puede",me:"vos",
+inbox:"Te desafiaron",inboxMsg:"La 5°B te desafía para el jueves 19:00",accept:"Aceptar",other:"Otra fecha",decline:"No esta vez",
+accepted:"Aceptado. El partido ya está en tu pestaña Equipo.",declined:"Le avisamos a la 5°B.",
+find:"Buscar rival",record:(p,f)=>`jugó ${p} · faltó a ${f}`,dist:k=>`a ${k} cuadras`,dare:"Desafiar",
+sent:t=>`Desafío enviado a ${t}. Esperando respuesta.`,
+form:t=>`Desafiar a ${t}`,day:"Día",hour:"Hora",place:"Cancha",split:"Costo por persona (aprox.)",send:"Mandar desafío",cancel:"Cancelar",
+after:"Después del partido",res:"Cargar resultado",us:"Nosotros",them:"Ellos",howMany:"¿Cuántos de los confirmados fueron?",
+saveRes:"Confirmar resultado",waiting:"Esperando que el capitán rival confirme…",confirmed:"Resultado confirmado por los dos capitanes.",
+tabTitle:"Tabla de la zona",tabRule:"Jugar suma más que ganar: partido jugado +3, victoria +1, faltar a un partido confirmado −2.",
+pos:"#",teamC:"Equipo",pj:"PJ",punt:"Cumple",pts:"Pts",
+noTab:"Modo sin tabla",noTabTxt:"Solo desafíos amistosos. Ves tu racha y la de tu equipo, sin ranking.",turnOn:"Prefiero que haya tabla",turnOff:"Prefiero sin tabla",
+setupT:"Armá tu equipo",setupName:"Nombre del equipo",setupQ:"¿Quieren que haya una tabla con otros equipos?",
+withT:"Con tabla",withD:"Los equipos suben y bajan según partidos jugados, si cumplen y resultados.",
+withoutT:"Sin tabla",withoutD:"Solo desafíos amistosos y una racha de partidos jugados. Sin ranking.",
+undecided:"No sé todavía",undecidedD:"Empezamos sin tabla y la pueden activar después.",
+waTitle:"Mensaje para el grupo",waMsg:(n,miss)=>`⚽ Jueves 19:00 vs La 5°B en Cancha Parque\nVamos ${n} de 10. Faltan: ${miss}.\nCorte mañana 22:00. Confirmen en Desafío 👉 (link al partido)`,copy:"Copiar mensaje",close:"Cerrar",copied:"Copiado",
+bTitle:"Mesa de prueba",bIntro:"Para quien conduce la prueba. Pedí cada tarea sin explicar dónde está el botón y mirá qué hace la persona. Se tilda sola cuando pasa.",
+tasks:["Elegir si quieren tabla o no","Confirmar que vas al partido del jueves","Avisarle al grupo quién falta","Responder el desafío de la 5°B","Desafiar a otro equipo","Cargar el resultado del partido","Mirar dónde está tu equipo"],
+lTitle:"Registro de la sesión",lIntro:"Cada toque queda anotado con el segundo en que pasó. Copialo a tus notas al terminar.",copyLog:"Copiar registro",resetB:"Nueva sesión",
+qTitle:"Preguntas después (sin guiar)",qs:["¿Qué fue lo primero que entendiste que hacía esto?","¿En qué momento dudaste? ¿Qué esperabas que pasara?","Contame cómo organizaron el último partido. ¿Esto habría cambiado algo?","¿La tabla te hace querer jugar más, te da igual, o te molesta? ¿Por qué?","¿Se lo mandarías a tu grupo hoy? ¿Qué tendría que pasar para que sí?"],
+sample:"Equipos, nombres, canchas y precios son de ejemplo. No hay datos reales de nadie."},
+en:{h1:"Desafío: a prototype to test",sub:"Your group of friends becomes a team, challenges other teams and locks in the game. Tap the phone as if it were your group.",
+team:"Team",chal:"Challenges",match:"Match",table:"Ladder",
+streakT:n=>`${n} games in a row played`,next:"Next game",vs:"vs",when:"Thu 7pm · Park pitch (sample) · ~ARS 6,000 each",
+conf:(a,b)=>`${a} of ${b} confirmed`,cut:"Cut-off: Wednesday 10pm. If you're not 10 by then, the other team is told.",
+iGo:"I'm in",iCant:"Can't",remind:"Send a reminder to the WhatsApp group",roster:"Squad",
+rel:(a,b)=>`came ${a} of ${b}`,okT:"in",pendT:"pending",noT:"can't",me:"you",
+inbox:"You've been challenged",inboxMsg:"5°B challenges you for Thursday 7pm",accept:"Accept",other:"Another day",decline:"Not this time",
+accepted:"Accepted. The game is now on your Team tab.",declined:"We let 5°B know.",
+find:"Find an opponent",record:(p,f)=>`played ${p} · no-show ${f}`,dist:k=>`${k} blocks away`,dare:"Challenge",
+sent:t=>`Challenge sent to ${t}. Waiting for a reply.`,
+form:t=>`Challenge ${t}`,day:"Day",hour:"Time",place:"Pitch",split:"Cost per person (approx.)",send:"Send challenge",cancel:"Cancel",
+after:"After the game",res:"Enter the result",us:"Us",them:"Them",howMany:"How many of those confirmed showed up?",
+saveRes:"Confirm result",waiting:"Waiting for the other captain to confirm…",confirmed:"Result confirmed by both captains.",
+tabTitle:"Local ladder",tabRule:"Playing counts more than winning: game played +3, win +1, missing a confirmed game −2.",
+pos:"#",teamC:"Team",pj:"GP",punt:"Shows up",pts:"Pts",
+noTab:"No-ladder mode",noTabTxt:"Friendly challenges only. You see your own and your team's streak, no ranking.",turnOn:"I'd rather have a ladder",turnOff:"I'd rather not have one",
+setupT:"Set up your team",setupName:"Team name",setupQ:"Do you want a ladder with other teams?",
+withT:"With a ladder",withD:"Teams move up and down by games played, showing up and results.",
+withoutT:"No ladder",withoutD:"Friendly challenges and a streak of games played. No ranking.",
+undecided:"Not sure yet",undecidedD:"We start without one and you can switch it on later.",
+waTitle:"Message for the group",waMsg:(n,miss)=>`⚽ Thursday 7pm vs 5°B at Park pitch\nWe're ${n} of 10. Missing: ${miss}.\nCut-off tomorrow 10pm. Confirm in Desafío 👉 (game link)`,copy:"Copy message",close:"Close",copied:"Copied",
+bTitle:"Test bench",bIntro:"For whoever runs the test. Ask for each task without saying where the button is, and watch what the person does. Each one ticks itself when it happens.",
+tasks:["Choose whether you want a ladder","Confirm you're coming on Thursday","Tell the group who's missing","Answer 5°B's challenge","Challenge another team","Enter the match result","Find where your team stands"],
+lTitle:"Session log",lIntro:"Every tap is recorded with the second it happened. Copy it into your notes at the end.",copyLog:"Copy log",resetB:"New session",
+qTitle:"Questions afterwards (don't lead)",qs:["What did you first understand this was for?","Where did you hesitate? What did you expect to happen?","Tell me how your group organised its last game. Would this have changed anything?","Does the ladder make you want to play more, make no difference, or put you off? Why?","Would you send this to your group today? What would have to happen for you to do it?"],
+sample:"Teams, names, pitches and prices are samples. No one's real data is used."}};
+const ROSTER=[["Tomi",8,9,"ok"],["Juli",9,9,"ok"],["Fran",6,9,"ok"],["Nico",7,9,"pend"],["Santi",9,9,"ok"],["Lucho",5,9,"no"],["Mati",8,9,"ok"],["Joaco",7,9,"pend"],["Benja",9,9,"ok"]];
+const RIVALS=[["Atlético Parque",7,0,4],["Los de Física",5,1,9],["Real Pasaje",9,2,12]];
+const LADDER=[["Atlético Parque",7,100,25],["Real Pasaje",9,89,24],["La 5°B",6,100,21],["Los de Física",5,90,17]];
+let lang="es",s;
+const L=()=>T[lang],$=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({tab:"team",mode:null,name:"Los del Fondo",me:"pend",chal:"open",sent:[],result:null,showed:null,t0:Date.now(),log:[],done:{}});
+try{s=JSON.parse(localStorage.getItem("desafio-s"))||fresh()}catch(e){s=fresh()}
+const save=()=>{try{localStorage.setItem("desafio-s",JSON.stringify(s))}catch(e){}};
+function log(ev,task){s.log.push([Math.round((Date.now()-s.t0)/1000),ev]);if(task!==undefined)s.done[task]=1;save();bench()}
+const confirmedN=()=>ROSTER.filter(r=>r[3]==="ok").length+(s.me==="ok"?1:0);
+const missing=()=>ROSTER.filter(r=>r[3]!=="ok").map(r=>r[0]).concat(s.me==="ok"?[]:[L().me]);
+function bar(){const l=L();$("bar").innerHTML=`<small>${esc(l.team)}</small><h2>${esc(s.name)}</h2><span class="streak">🔥 ${esc(l.streakT(3))}</span>`}
+function nav(){const l=L();$("nav").innerHTML=["team","chal","match","table"].map(k=>`<button data-tab="${k}" ${s.tab===k?'aria-current="page"':""}>${esc(l[k])}</button>`).join("")}
+function teamView(){const l=L(),n=confirmedN(),acc=s.chal==="acc";
+ const game=acc?`<div class="card"><div class="meta">${esc(l.next)}</div><h3>${esc(l.vs)} La 5°B</h3><div class="meta">${esc(l.when)}</div>
+ <div class="prog"><i style="width:${n*10}%"></i></div><div class="big">${n}/10</div><div class="meta">${esc(l.conf(n,10))}</div>
+ <div class="row2"><button class="btn ${s.me==="ok"?"":"bib"}" data-act="go">${esc(l.iGo)}</button><button class="btn alt" data-act="cant">${esc(l.iCant)}</button></div>
+ <p class="note">${esc(l.cut)}</p><button class="btn alt" data-act="remind">${esc(l.remind)}</button></div>`
+ :`<div class="card"><div class="meta">${esc(l.next)}</div><h3>—</h3><p class="meta">${esc(l.inboxMsg)} → ${esc(l.chal)}</p></div>`;
+ const me=[[`${L().me}`,8,9,s.me]];
+ const rows=me.concat(ROSTER).map(r=>`<li><span>${esc(r[0])} <span class="rel">· ${esc(l.rel(r[1],r[2]))}</span></span><span class="tag ${r[3]}">${esc(l[r[3]+"T"])}</span></li>`).join("");
+ return game+`<div class="card"><h3>${esc(l.roster)}</h3><ul class="ros">${rows}</ul></div>`}
+function chalView(){const l=L();let inbox="";
+ if(s.chal==="open")inbox=`<div class="card"><div class="meta">${esc(l.inbox)}</div><h3>${esc(l.inboxMsg)}</h3><div class="meta">${esc(l.when)} · ${esc(l.record(6,0))}</div>
+ <button class="btn bib" data-act="acc">${esc(l.accept)}</button><div class="row2"><button class="btn alt" data-act="oth">${esc(l.other)}</button><button class="btn alt" data-act="dec">${esc(l.decline)}</button></div></div>`;
+ else inbox=`<div class="card"><p class="meta">${esc(s.chal==="acc"?l.accepted:l.declined)}</p></div>`;
+ const riv=RIVALS.map((r,i)=>{const sent=s.sent.includes(r[0]);return `<div class="card"><h3>${esc(r[0])}</h3><div class="meta">${esc(l.record(r[1],r[2]))} · ${esc(l.dist(r[3]))}</div>
+ ${sent?`<p class="note">${esc(l.sent(r[0]))}</p>`:`<button class="btn" data-act="dare" data-i="${i}">${esc(l.dare)}</button>`}</div>`}).join("");
+ return inbox+`<h3 style="font-size:22px;margin:16px 4px 8px">${esc(l.find)}</h3>`+riv}
+function matchView(){const l=L();
+ if(s.result)return `<div class="card"><div class="meta">${esc(l.after)}</div><h3>${esc(s.name)} ${s.result[0]} – ${s.result[1]} La 5°B</h3><p class="meta" id="rstat">${esc(s.result[2]?l.confirmed:l.waiting)}</p></div>`;
+ return `<div class="card"><div class="meta">${esc(l.after)}</div><h3>${esc(l.res)}</h3>
+ <div class="score"><div><label for="sa">${esc(l.us)}</label><input id="sa" type="number" min="0" inputmode="numeric" value="0"></div><div class="big">–</div><div><label for="sb">${esc(l.them)}</label><input id="sb" type="number" min="0" inputmode="numeric" value="0"></div></div>
+ <label for="hm">${esc(l.howMany)}</label><select id="hm">${[10,9,8,7,6,5].map(v=>`<option>${v}/10</option>`).join("")}</select>
+ <button class="btn" data-act="res">${esc(l.saveRes)}</button></div>`}
+function tableView(){const l=L();
+ if(s.mode!=="tabla")return `<div class="card"><h3>${esc(l.noTab)}</h3><p class="meta">${esc(l.noTabTxt)}</p><div class="big">🔥 3</div><p class="meta">${esc(l.streakT(3))}</p><button class="btn bib" data-act="on">${esc(l.turnOn)}</button></div>`;
+ const mine=[s.name,6+(s.result?1:0),93,19+(s.result?3:0)];const rows=LADDER.concat([mine]).sort((a,b)=>b[3]-a[3]);
+ return `<div class="card"><h3>${esc(l.tabTitle)}</h3><p class="note">${esc(l.tabRule)}</p><table><thead><tr><th>${l.pos}</th><th>${esc(l.teamC)}</th><th class="n">${esc(l.pj)}</th><th class="n">${esc(l.punt)}</th><th class="n">${esc(l.pts)}</th></tr></thead><tbody>
+ ${rows.map((r,i)=>`<tr class="${r[0]===s.name?"me":""}"><td>${i+1}</td><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join("")}</tbody></table>
+ <button class="btn alt" data-act="off">${esc(l.turnOff)}</button></div>`}
+function setup(){const l=L();sheet(`<h3 style="font-size:28px">${esc(l.setupT)}</h3><label for="tn">${esc(l.setupName)}</label><input id="tn" value="${esc(s.name)}">
+ <p style="font-weight:600;margin:16px 0 0">${esc(l.setupQ)}</p>
+ <button class="choice" data-act="mode" data-m="tabla"><b>${esc(l.withT)}</b>${esc(l.withD)}</button>
+ <button class="choice" data-act="mode" data-m="sin"><b>${esc(l.withoutT)}</b>${esc(l.withoutD)}</button>
+ <button class="choice" data-act="mode" data-m="nose"><b>${esc(l.undecided)}</b>${esc(l.undecidedD)}</button>`)}
+function sheet(html){$("sheet").innerHTML=html?`<div class="sheet"><div role="dialog" aria-modal="true">${html}</div></div>`:""}
+function render(){const l=L();bar();nav();$("body").innerHTML={team:teamView,chal:chalView,match:matchView,table:tableView}[s.tab]();if(!s.mode&&!$("sheet").innerHTML)setup()}
+function bench(){const l=L();["h1","sub","bTitle","bIntro","lTitle","lIntro","qTitle","sample"].forEach(k=>$(k).textContent=l[k]);
+ $("copy").textContent=l.copyLog;$("reset").textContent=l.resetB;
+ $("tasks").innerHTML=l.tasks.map((t,i)=>`<li class="${s.done[i]?"done":""}"><span class="chk">${s.done[i]?"✓":""}</span><span>${esc(t)}</span></li>`).join("");
+ $("qs").innerHTML=l.qs.map(q=>`<li>${esc(q)}</li>`).join("");
+ $("log").innerHTML=s.log.slice().reverse().map(e=>`<div><span>${e[0]}s</span><b>${esc(e[1])}</b></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=L(),a=b.dataset.act;
+ if(b.dataset.tab){s.tab=b.dataset.tab;log("tab: "+s.tab,s.tab==="table"?6:undefined);render();return}
+ if(b.id==="es"||b.id==="en"){lang=b.id;if(!s.mode)sheet("");$("es").setAttribute("aria-pressed",lang==="es");$("en").setAttribute("aria-pressed",lang==="en");document.documentElement.lang=lang;render();bench();return}
+ if(b.id==="reset"){s=fresh();save();sheet("");render();bench();return}
+ if(b.id==="copy"){const txt="second,event\n"+s.log.map(r=>`${r[0]},"${r[1].replace(/"/g,'""')}"`).join("\n");navigator.clipboard.writeText(txt).then(()=>{b.textContent=l.copied;setTimeout(()=>b.textContent=l.copyLog,1500)}).catch(()=>{});return}
+ switch(a){
+ case"mode":{const v=$("tn").value.trim();if(v)s.name=v;s.mode=b.dataset.m;log("ladder choice: "+(s.mode==="tabla"?"WITH ladder":s.mode==="sin"?"NO ladder":"not sure"),0);sheet("");render();break}
+ case"go":s.me="ok";log("confirmed: I'm in",1);render();break;
+ case"cant":s.me="no";log("said: can't come");render();break;
+ case"remind":{log("opened WhatsApp reminder",2);sheet(`<h3 style="font-size:26px">${esc(l.waTitle)}</h3><div class="wa">${esc(l.waMsg(confirmedN(),missing().join(", ")))}</div><button class="btn" data-act="cp">${esc(l.copy)}</button><button class="btn alt" data-act="x">${esc(l.close)}</button>`);break}
+ case"cp":navigator.clipboard.writeText(l.waMsg(confirmedN(),missing().join(", "))).then(()=>b.textContent=l.copied).catch(()=>{});log("copied reminder");break;
+ case"x":sheet("");render();break;
+ case"acc":s.chal="acc";log("accepted 5°B challenge",3);render();break;
+ case"oth":log("asked for another day (5°B)",3);s.chal="dec";render();break;
+ case"dec":s.chal="dec";log("declined 5°B challenge",3);render();break;
+ case"dare":{const r=RIVALS[+b.dataset.i][0];log("opened challenge form: "+r);sheet(`<h3 style="font-size:26px">${esc(l.form(r))}</h3>
+ <label for="fd">${esc(l.day)}</label><select id="fd"><option>${lang==="es"?"Martes":"Tuesday"}</option><option>${lang==="es"?"Jueves":"Thursday"}</option><option>${lang==="es"?"Sábado":"Saturday"}</option></select>
+ <label for="fh">${esc(l.hour)}</label><select id="fh"><option>18:00</option><option>19:00</option><option>20:00</option></select>
+ <label for="fp">${esc(l.place)}</label><select id="fp"><option>Cancha Parque</option><option>Plaza (gratis)</option></select>
+ <p class="meta">${esc(l.split)}: ~ARS 6.000</p><button class="btn bib" data-act="send" data-r="${esc(r)}">${esc(l.send)}</button><button class="btn alt" data-act="x">${esc(l.cancel)}</button>`);break}
+ case"send":s.sent.push(b.dataset.r);log(`sent challenge: ${b.dataset.r} (${$("fd").value} ${$("fh").value}, ${$("fp").value})`,4);sheet("");render();break;
+ case"res":{s.result=[+$("sa").value||0,+$("sb").value||0,false];log(`result entered ${s.result[0]}-${s.result[1]}, showed ${$("hm").value}`,5);render();setTimeout(()=>{if(s.result){s.result[2]=true;save();if(s.tab==="match")render()}},1800);break}
+ case"on":s.mode="tabla";log("switched ladder ON");render();break;
+ case"off":s.mode="sin";log("switched ladder OFF");render();break;
+ }});
+render();bench();
+}
+</script>
+</body>
+</html>
