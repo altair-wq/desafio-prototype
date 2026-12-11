@@ -196,7 +196,7 @@ copy:"Copy message",close:"Close",copied:"Copied"}};
 const SQUAD=[["Tomi",8,9,1],["Juli",9,9,0],["Fran",6,9,0],["Santi",9,9,0],["Mati",8,9,0],["Benja",9,9,1],["Lucho",5,9,0]];
 const RIVALS=[["Atlético Parque",7,0,4],["Los de Física",5,1,9],["Real Pasaje",9,2,12]];
 const LADDER=[["Atlético Parque",7,100,25],["Real Pasaje",9,89,24],["La 5°B",6,100,21],["Los de Física",5,90,17]];
-const KEYS=["me"].concat(SQUAD.map(r=>r[0])),STORE="desafio2-s",NEED=5;
+const KEYS=["me"].concat(SQUAD.map(r=>r[0])),STORE="desafio2-0-s",NEED=5;
 let lang="es",s;
 const L=()=>T[lang],$=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fresh=()=>({v:2,tab:"team",mode:null,name:"Los del Fondo",st:{me:"pend",Tomi:"ok",Juli:"ok",Fran:"ok",Santi:"ok",Mati:"pend",Benja:"pend",Lucho:"no"},order:["Tomi","Juli","Fran","Santi"],gk:false,note:null,chal:"open",sent:[],result:null,played:[],absent:[],t0:Date.now(),log:[]});
