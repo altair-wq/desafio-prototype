@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafío</title>
+<meta name="claude:search" content="Desafío v2 is a clickable phone prototype of an app for friend groups who play five-a-side football. You confirm five starters for a game, add backups, check there is a goalkeeper, answer and send challenges to other teams, enter the result and see a ladder. It looks like a green football-pitch phone screen, in Spanish with an English switch. A team challenge and match organiser prototype with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped phone app for porteño friend groups
+   IDEA: the pitch at night - chalk lines on grass, a yellow training bib as the accent
+   COLOUR and TYPE: pitch green, chalk white, bib yellow; Barlow Condensed (kit numbers) + Barlow
+   V2: five starters plus backups, a goalkeeper check, and statuses the captain can update */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ec,#0c1410);--ink:light-dark(#13201a,#e7efe9);--muted:light-dark(#566a5e,#9fb3a6);--line:light-dark(#d6e0d8,#24352c);--pitch:#0f4d32;--chalk:#f3f6f1;--bib:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.wrap{max-width:460px;margin:0 auto;padding:clamp(12px,3vw,28px) max(4vw,16px);display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:28px;display:flex;align-items:center;gap:8px}
+.ver{font:600 12px Barlow,system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);background:none;min-height:28px}
+.ctl{display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--ink);padding:8px 14px;min-height:40px}
+.lang button[aria-pressed=true]{background:var(--pitch);color:var(--chalk)}
+.resetbtn{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+/* phone */
+.phone{background:#111;border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.screen{position:relative;height:min(780px,calc(100vh - 120px));min-height:560px;border-radius:34px;overflow:hidden;background:var(--chalk);color:#13201a;display:flex;flex-direction:column}
+.bar{background:var(--pitch);color:var(--chalk);padding:18px 18px 14px;background-image:linear-gradient(90deg,transparent 49.6%,rgba(255,255,255,.18) 49.6% 50.4%,transparent 50.4%),radial-gradient(circle at 50% 120%,transparent 54px,rgba(255,255,255,.18) 55px 57px,transparent 58px)}
+.bar small{opacity:.8}.bar h2{font-size:30px;letter-spacing:.3px}
+.streak{display:inline-flex;gap:6px;align-items:center;background:var(--bib);color:#13201a;border-radius:999px;padding:3px 10px;font-weight:600;font-size:14px;margin-top:6px}
+.body{flex:1;overflow-y:auto;padding:14px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d6e0d8;background:#fff}
+.nav button{border:0;background:none;padding:10px 4px 12px;min-height:56px;color:#566a5e;font-size:13px;font-weight:600}
+.nav button[aria-current=page]{color:var(--pitch);box-shadow:inset 0 3px 0 var(--pitch)}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 #d6e0d8}
+.card h3{font-size:22px}
+.meta{color:#566a5e;font-size:14px}
+.prog{height:12px;background:#e3ebe5;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--pitch);transition:width .4s}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;line-height:1.1}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;min-height:48px;font-weight:600;background:var(--pitch);color:var(--chalk);margin-top:8px}
+.btn.alt{background:#e3ebe5;color:#13201a}.btn.bib{background:var(--bib);color:#13201a}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notice{background:#fff3c4;color:#4d3c00;border-radius:12px;padding:10px 12px;margin:10px 0 2px;font-size:14px;font-weight:600}
+.facts{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:#33463b}
+.facts li{padding:3px 0}.facts li.warn{color:#8a3410;font-weight:600}
+.state{display:inline-block;border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;margin:10px 0 2px}
+.state.on{background:var(--pitch);color:var(--chalk)}.state.wait{background:#fff3c4;color:#6a5200}
+.hint{font-size:13px;color:#566a5e;margin:4px 0 6px}
+.ros{list-style:none;margin:0;padding:0}
+.ros li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef2ec;font-size:15px}
+.ros li:last-child{border-bottom:0}
+.who1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rel{color:#566a5e;font-size:13px;white-space:nowrap}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;white-space:nowrap;border:0;min-height:40px;flex:none}
+.ok{background:#d8efe0;color:#0f4d32}.sub{background:#dfe9fb;color:#1d3f7a}.pend{background:#fff3c4;color:#6a5200}.no{background:#fbe1d5;color:#8a3410}
+.gk{border:1px solid #c9d6cc;background:#fff;color:#13201a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;min-height:32px}
+.gk[aria-pressed=true]{background:#13201a;color:#fff;border-color:#13201a}
+.gkm{font-size:12px;font-weight:600;color:#33463b;background:#eef2ec;border-radius:999px;padding:2px 8px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;border-bottom:1px solid #eef2ec;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#fff8d6;font-weight:600}
+.sheet{position:absolute;inset:0;background:rgba(10,20,15,.5);display:flex;align-items:flex-end}
+.sheet>div{background:var(--chalk);width:100%;border-radius:22px 22px 0 0;padding:18px;max-height:85%;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}.prog i{transition:none}}
+label,.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:16px Barlow,system-ui,sans-serif;padding:10px;border:1px solid #c9d6cc;border-radius:10px;background:#fff;color:#13201a;min-height:44px}
+.wa{background:#dcf8c6;border-radius:12px;padding:12px;white-space:pre-wrap;font-size:15px}
+.choice{display:block;text-align:left;width:100%;border:2px solid #d6e0d8;background:#fff;border-radius:14px;padding:14px;margin-top:10px;color:#13201a}
+.choice:hover{border-color:var(--pitch)}.choice b{font-family:"Barlow Condensed",sans-serif;font-size:22px;display:block}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;text-align:center}
+.score .big{padding-bottom:4px}
+.score input{text-align:center;font-size:28px;font-weight:700}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.who button{border:2px solid #b9d9c4;background:#d8efe0;color:#0f4d32;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.who button[aria-pressed=true]{background:#fbe1d5;color:#8a3410;border-color:#e2672b;text-decoration:line-through}
+.note{font-size:12px;color:#566a5e;margin:6px 0 0}
+.toast{position:absolute;left:12px;right:12px;bottom:70px;background:#13201a;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast:empty{display:none}
+@media(max-width:520px){
+ .wrap{padding:0;gap:0}
+ .top{padding:8px 10px}
+ .top h1{font-size:20px}.lang button{padding:8px 12px}.resetbtn{padding:6px 10px;font-size:13px}
+ .phone{padding:0;border-radius:0;background:none;box-shadow:none}
+ .screen{border-radius:0;height:calc(100dvh - 60px);min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Desafío <button id="ver" class="ver">v2</button></h1>
+    <div class="ctl">
+      <div class="lang" role="group" aria-label="Language">
+        <button id="es" aria-pressed="true">ES</button><button id="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="reset" class="resetbtn"></button>
+    </div>
+  </header>
+
+  <div class="phone"><div class="screen" id="screen">
+    <div class="bar" id="bar"></div>
+    <div class="body" id="body"></div>
+    <nav class="nav" id="nav"></nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="sheet"></div>
+  </div></div>
+</div>
+
+<script>
+(()=>{
+const T={
+es:{team:"Equipo",chal:"Desafíos",match:"Partido",table:"Tabla",resetB:"Reiniciar",verT:"Copiar el registro de la sesión",
+streakT:n=>`${n} partidos seguidos jugados`,next:"Próximo partido",vs:"vs",when:"Jue 19:00 · Cancha Parque (ejemplo) · ~ARS 6.000 c/u",
+conf:n=>`${n} de 5 titulares confirmados`,
+subs0:"Sin suplentes todavía. Sumá 1 o 2 por si alguien se baja.",subs:x=>`Suplentes: ${x}`,
+gkOk:x=>`Arquero: ${x}`,gkNo:"Falta arquero entre los 5",rival:"La 5°B ya confirmó sus 5",
+on:"Partido confirmado",wait:n=>n===1?"Falta 1 para confirmar el partido":`Faltan ${n} para confirmar el partido`,
+cut:"Corte: miércoles 22:00. Si no llegan a 5, se avisa al rival.",
+iGo:"Voy",iCant:"No puedo",remind:"Mandar recordatorio al grupo de WhatsApp",roster:"Plantel",
+hint:"Tocá el estado de un jugador para anotar lo que te contesta por WhatsApp.",
+rel:(a,b)=>`fue ${a} de ${b}`,start:"titular",subT:n=>`suplente ${n}`,pendT:"pendiente",noT:"no puede",me:"vos",meWa:"yo",
+gkMe:"Puedo atajar",gkTag:"ataja",stA:(n,r)=>`${n}: ${r}. Tocá para cambiar.`,
+nSub:(o,i)=>o==="me"?`Te bajaste. Entra ${i}, que estaba de suplente.`:i==="me"?`${o} se bajó. Entrás vos, que estabas de suplente.`:`${o} se bajó. Entra ${i}, que estaba de suplente.`,
+nGap:(o,n)=>(o==="me"?"Te bajaste":`${o} se bajó`)+` y no hay suplente. Quedan ${n} de 5.`,
+inbox:"Te desafiaron",inboxMsg:"La 5°B te desafía para el jueves 19:00",accept:"Aceptar",other:"Otra fecha",decline:"No esta vez",
+accepted:"Aceptado. El partido ya está en tu pestaña Equipo.",declined:"Le avisamos a la 5°B.",
+find:"Buscar rival",record:(p,f)=>`jugó ${p} · faltó a ${f}`,dist:k=>`a ${k} cuadras`,dare:"Desafiar",
+sent:t=>`Desafío enviado a ${t}. Esperando respuesta.`,
+form:t=>`Desafiar a ${t}`,day:"Día",hour:"Hora",place:"Cancha",split:"Costo por persona (aprox.)",send:"Mandar desafío",cancel:"Cancelar",
+days:["Martes","Jueves","Sábado"],
+after:"Después del partido",res:"Cargar resultado",us:"Nosotros",them:"Ellos",whoQ:"¿Quién vino? Tocá a quien faltó.",
+showed:(a,b)=>`Vinieron ${a} de ${b}.`,absentT:(x,n)=>(n===1?`Faltó: ${x}.`:`Faltaron: ${x}.`)+" Queda anotado en su historial.",
+saveRes:"Confirmar resultado",waiting:"Esperando que el capitán rival confirme…",confirmed:"Resultado confirmado por los dos capitanes.",
+tabTitle:"Tabla de la zona",tabRule:"Jugar suma más que ganar: partido jugado +3, victoria +1, faltar a un partido confirmado −2.",
+pos:"#",teamC:"Equipo",pj:"PJ",punt:"Cumple",pts:"Pts",
+noTab:"Modo sin tabla",noTabTxt:"Solo desafíos amistosos. Ves tu racha y la de tu equipo, sin ranking.",turnOn:"Prefiero que haya tabla",turnOff:"Prefiero sin tabla",
+setupT:"Armá tu equipo",setupName:"Nombre del equipo",setupQ:"¿Quieren que haya una tabla con otros equipos?",
+withT:"Con tabla",withD:"Los equipos suben y bajan según partidos jugados, si cumplen y resultados.",
+withoutT:"Sin tabla",withoutD:"Solo desafíos amistosos y una racha de partidos jugados. Sin ranking.",
+undecided:"No sé todavía",undecidedD:"Empezamos con tabla y la pueden apagar después.",
+waTitle:"Mensaje para el grupo",waHead:"⚽ Jueves 19:00 vs La 5°B en Cancha Parque",
+waSub:(o,i)=>o==="me"?`🔁 Me bajé, entra ${i}.`:i==="me"?`🔁 ${o} se bajó, entro yo.`:`🔁 ${o} se bajó, entra ${i}.`,
+waGap:o=>o==="me"?"⚠️ Me bajé y no tenemos suplente.":`⚠️ ${o} se bajó y no tenemos suplente.`,
+waShort:(n,p)=>`Somos ${n} de 5, falta${5-n===1?"":"n"} ${5-n}.`+(p?` Sin confirmar: ${p}.`:""),
+waNeedSub:p=>"Ya somos 5 ✅ Falta al menos un suplente por si alguien se baja."+(p?` ¿${p}?`:""),
+waFull:x=>`Ya somos 5 ✅ Suplentes: ${x}.`,
+waGk:"🧤 Todavía no tenemos arquero. ¿Quién ataja?",
+waFoot:"Corte mañana 22:00. Confirmen por acá 👉 (link al partido)",
+copy:"Copiar mensaje",close:"Cerrar",copied:"Copiado"},
+en:{team:"Team",chal:"Challenges",match:"Match",table:"Ladder",resetB:"Reset",verT:"Copy the session log",
+streakT:n=>`${n} games in a row played`,next:"Next game",vs:"vs",when:"Thu 7pm · Park pitch (sample) · ~ARS 6,000 each",
+conf:n=>`${n} of 5 starters confirmed`,
+subs0:"No backups yet. Add 1 or 2 in case someone drops out.",subs:x=>`Backups: ${x}`,
+gkOk:x=>`Goalkeeper: ${x}`,gkNo:"No goalkeeper among the 5",rival:"5°B has confirmed its 5",
+on:"Game confirmed",wait:n=>`${n} more to confirm the game`,
+cut:"Cut-off: Wednesday 10pm. If you're not 5 by then, the other team is told.",
+iGo:"I'm in",iCant:"Can't",remind:"Send a reminder to the WhatsApp group",roster:"Squad",
+hint:"Tap a player's status to record what they tell you on WhatsApp.",
+rel:(a,b)=>`came ${a} of ${b}`,start:"starter",subT:n=>`backup ${n}`,pendT:"pending",noT:"can't",me:"you",meWa:"me",
+gkMe:"I can play in goal",gkTag:"keeper",stA:(n,r)=>`${n}: ${r}. Tap to change.`,
+nSub:(o,i)=>o==="me"?`You dropped out. ${i} moves up from the backups.`:i==="me"?`${o} dropped out. You move up from the backups.`:`${o} dropped out. ${i} moves up from the backups.`,
+nGap:(o,n)=>(o==="me"?"You dropped out":`${o} dropped out`)+` and there's no backup. ${n} of 5 left.`,
+inbox:"You've been challenged",inboxMsg:"5°B challenges you for Thursday 7pm",accept:"Accept",other:"Another day",decline:"Not this time",
+accepted:"Accepted. The game is now on your Team tab.",declined:"We let 5°B know.",
+find:"Find an opponent",record:(p,f)=>`played ${p} · no-show ${f}`,dist:k=>`${k} blocks away`,dare:"Challenge",
+sent:t=>`Challenge sent to ${t}. Waiting for a reply.`,
+form:t=>`Challenge ${t}`,day:"Day",hour:"Time",place:"Pitch",split:"Cost per person (approx.)",send:"Send challenge",cancel:"Cancel",
+days:["Tuesday","Thursday","Saturday"],
+after:"After the game",res:"Enter the result",us:"Us",them:"Them",whoQ:"Who came? Tap anyone who didn't show.",
+showed:(a,b)=>`${a} of ${b} showed up.`,absentT:(x,n)=>`No-show: ${x}. It goes on their record.`,
+saveRes:"Confirm result",waiting:"Waiting for the other captain to confirm…",confirmed:"Result confirmed by both captains.",
+tabTitle:"Local ladder",tabRule:"Playing counts more than winning: game played +3, win +1, missing a confirmed game −2.",
+pos:"#",teamC:"Team",pj:"GP",punt:"Shows up",pts:"Pts",
+noTab:"No-ladder mode",noTabTxt:"Friendly challenges only. You see your own and your team's streak, no ranking.",turnOn:"I'd rather have a ladder",turnOff:"I'd rather not have one",
+setupT:"Set up your team",setupName:"Team name",setupQ:"Do you want a ladder with other teams?",
+withT:"With a ladder",withD:"Teams move up and down by games played, showing up and results.",
+withoutT:"No ladder",withoutD:"Friendly challenges and a streak of games played. No ranking.",
+undecided:"Not sure yet",undecidedD:"We start with a ladder and you can switch it off later.",
+waTitle:"Message for the group",waHead:"⚽ Thursday 7pm vs 5°B at Park pitch",
+waSub:(o,i)=>o==="me"?`🔁 I dropped out, ${i} is in.`:i==="me"?`🔁 ${o} dropped out, I'm in.`:`🔁 ${o} dropped out, ${i} is in.`,
+waGap:o=>o==="me"?"⚠️ I dropped out and we have no backup.":`⚠️ ${o} dropped out and we have no backup.`,
+waShort:(n,p)=>`We're ${n} of 5, ${5-n} missing.`+(p?` Not confirmed: ${p}.`:""),
+waNeedSub:p=>"We're 5 ✅ We still need at least one backup in case someone drops out."+(p?` ${p}?`:""),
+waFull:x=>`We're 5 ✅ Backups: ${x}.`,
+waGk:"🧤 No goalkeeper yet. Who's going in goal?",
+waFoot:"Cut-off tomorrow 10pm. Confirm here 👉 (game link)",
+copy:"Copy message",close:"Close",copied:"Copied"}};
+// sample squad: name, games attended, games confirmed, can play in goal
+const SQUAD=[["Tomi",8,9,1],["Juli",9,9,0],["Fran",6,9,0],["Santi",9,9,0],["Mati",8,9,0],["Benja",9,9,1],["Lucho",5,9,0]];
+const RIVALS=[["Atlético Parque",7,0,4],["Los de Física",5,1,9],["Real Pasaje",9,2,12]];
+const LADDER=[["Atlético Parque",7,100,25],["Real Pasaje",9,89,24],["La 5°B",6,100,21],["Los de Física",5,90,17]];
+const KEYS=["me"].concat(SQUAD.map(r=>r[0])),STORE="desafio2-s",NEED=5;
+let lang="es",s;
+const L=()=>T[lang],$=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({v:2,tab:"team",mode:null,name:"Los del Fondo",st:{me:"pend",Tomi:"ok",Juli:"ok",Fran:"ok",Santi:"ok",Mati:"pend",Benja:"pend",Lucho:"no"},order:["Tomi","Juli","Fran","Santi"],gk:false,note:null,chal:"open",sent:[],result:null,played:[],absent:[],t0:Date.now(),log:[]});
+try{s=JSON.parse(localStorage.getItem(STORE));if(!s||s.v!==2)s=fresh()}catch(e){s=fresh()}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(s))}catch(e){}};
+function log(ev){s.log.push([Math.round((Date.now()-s.t0)/1000),ev]);save()}
+const nm=k=>k==="me"?L().me:k;
+const starters=()=>s.order.slice(0,NEED),backups=()=>s.order.slice(NEED);
+const canGk=k=>k==="me"?s.gk:!!(SQUAD.find(r=>r[0]===k)||[])[3];
+const keeper=()=>starters().find(canGk);
+const pending=()=>KEYS.filter(k=>s.st[k]==="pend");
+function rec(k){const b=k==="me"?[8,9]:SQUAD.find(r=>r[0]===k).slice(1,3);
+ return s.result&&s.played.includes(k)?[b[0]+(s.absent.includes(k)?0:1),b[1]+1]:b}
+// the first five to confirm start; later confirmations are backups; a backup moves up when a starter drops out
+function setSt(k,v){const was=s.st[k];if(was===v)return;const before=starters();
+ s.st[k]=v;s.order=s.order.filter(x=>x!==k);if(v==="ok")s.order.push(k);
+ const after=starters();s.note=null;
+ if(was==="ok"&&before.includes(k)){const up=after.find(x=>!before.includes(x));s.note=up?["sub",k,up]:["gap",k,after.length]}
+ log(`status: ${k} ${was} -> ${v}`+(s.note?(s.note[0]==="sub"?` (starter out, backup ${s.note[2]} moves up)`:" (starter out, no backup)"):v==="ok"?(s.order.indexOf(k)<NEED?" (starter)":" (backup)"):""))}
+function waText(){const l=L(),st=starters(),sb=backups(),n=st.length,w=k=>k==="me"?l.meWa:k,p=pending().filter(k=>k!=="me").map(w).join(", "),out=[l.waHead];
+ if(s.note)out.push(s.note[0]==="sub"?l.waSub(s.note[1],s.note[2]):l.waGap(s.note[1]));
+ out.push(n<NEED?l.waShort(n,p):sb.length?l.waFull(sb.map(w).join(", ")):l.waNeedSub(p));
+ if(!keeper())out.push(l.waGk);
+ out.push(l.waFoot);return out.join("\n")}
+const noteText=()=>s.note?(s.note[0]==="sub"?L().nSub(s.note[1],s.note[2]):L().nGap(s.note[1],s.note[2])):"";
+let toastT;
+function toast(m){const el=$("toast");el.textContent=m?"🔁 "+m:"";clearTimeout(toastT);if(m)toastT=setTimeout(()=>{el.textContent=""},6000)}
+function bar(){const l=L();$("bar").innerHTML=`<small>${esc(l.team)}</small><h2>${esc(s.name)}</h2><span class="streak">🔥 ${esc(l.streakT(3))}</span>`}
+function nav(){const l=L();$("nav").innerHTML=["team","chal","match","table"].map(k=>`<button data-tab="${k}" ${s.tab===k?'aria-current="page"':""}>${esc(l[k])}</button>`).join("")}
+function teamView(){const l=L(),st=starters(),sb=backups(),n=st.length,kp=keeper(),acc=s.chal==="acc";
+ const note=s.note?`<div class="notice">🔁 ${esc(noteText())}</div>`:"";
+ const game=acc?`<div class="card"><div class="meta">${esc(l.next)}</div><h3>${esc(l.vs)} La 5°B</h3><div class="meta">${esc(l.when)}</div>${note}
+ <div class="prog"><i style="width:${n*20}%"></i></div><div class="big">${n}/${NEED}</div><div class="meta">${esc(l.conf(n))}</div>
+ <ul class="facts"><li>${esc(sb.length?l.subs(sb.map(nm).join(", ")):l.subs0)}</li><li class="${kp?"":"warn"}">🧤 ${esc(kp?l.gkOk(nm(kp)):l.gkNo)}</li><li>${esc(l.rival)}</li></ul>
+ <span class="state ${n>=NEED?"on":"wait"}">${n>=NEED?"✓ "+esc(l.on):esc(l.wait(NEED-n))}</span>
+ <div class="row2"><button class="btn ${s.st.me==="ok"?"":"bib"}" data-act="go">${esc(l.iGo)}</button><button class="btn alt" data-act="cant">${esc(l.iCant)}</button></div>
+ <p class="note">${esc(l.cut)}</p><button class="btn alt" data-act="remind">${esc(l.remind)}</button></div>`
+ :`<div class="card"><div class="meta">${esc(l.next)}</div><h3>—</h3><p class="meta">${esc(l.inboxMsg)} → ${esc(l.chal)}</p></div>`;
+ const rows=KEYS.map(k=>{const r=rec(k),v=s.st[k],i=s.order.indexOf(k),role=v==="ok"?(i<NEED?["ok",l.start]:["sub",l.subT(i-NEED+1)]):v==="pend"?["pend",l.pendT]:["no",l.noT];
+  const gk=k==="me"?`<button class="gk" data-act="gk" aria-pressed="${s.gk}">🧤 ${esc(l.gkMe)}</button>`:canGk(k)?`<span class="gkm">🧤 ${esc(l.gkTag)}</span>`:"";
+  return `<li><span class="who1"><b>${esc(nm(k))}</b>${gk}<span class="rel">${esc(l.rel(r[0],r[1]))}</span></span><button class="tag ${role[0]}" data-act="st" data-k="${esc(k)}" aria-label="${esc(l.stA(nm(k),role[1]))}">${esc(role[1])}</button></li>`}).join("");
+ return game+`<div class="card"><h3>${esc(l.roster)}</h3><p class="hint">${esc(l.hint)}</p><ul class="ros">${rows}</ul></div>`}
+function chalView(){const l=L();let inbox="";
+ if(s.chal==="open")inbox=`<div class="card"><div class="meta">${esc(l.inbox)}</div><h3>${esc(l.inboxMsg)}</h3><div class="meta">${esc(l.when)} · ${esc(l.record(6,0))}</div>
+ <button class="btn bib" data-act="acc">${esc(l.accept)}</button><div class="row2"><button class="btn alt" data-act="oth">${esc(l.other)}</button><button class="btn alt" data-act="dec">${esc(l.decline)}</button></div></div>`;
+ else inbox=`<div class="card"><p class="meta">${esc(s.chal==="acc"?l.accepted:l.declined)}</p></div>`;
+ const riv=RIVALS.map((r,i)=>{const sent=s.sent.includes(r[0]);return `<div class="card"><h3>${esc(r[0])}</h3><div class="meta">${esc(l.record(r[1],r[2]))} · ${esc(l.dist(r[3]))}</div>
+ ${sent?`<p class="note">${esc(l.sent(r[0]))}</p>`:`<button class="btn" data-act="dare" data-i="${i}">${esc(l.dare)}</button>`}</div>`}).join("");
+ return inbox+`<h3 style="font-size:22px;margin:16px 4px 8px">${esc(l.find)}</h3>`+riv}
+function matchView(){const l=L();
+ if(s.result){const p=s.played.length,a=s.absent.length;return `<div class="card"><div class="meta">${esc(l.after)}</div><h3>${esc(s.name)} ${s.result[0]} – ${s.result[1]} La 5°B</h3><p class="meta">${esc(s.result[2]?l.confirmed:l.waiting)}</p>
+ ${p?`<p class="meta">${esc(l.showed(p-a,p))}${a?" "+esc(l.absentT(s.absent.map(nm).join(", "),a)):""}</p>`:""}</div>`}
+ const st=starters();
+ return `<div class="card"><div class="meta">${esc(l.after)}</div><h3>${esc(l.res)}</h3>
+ <div class="score"><div><label for="sa">${esc(l.us)}</label><input id="sa" type="number" min="0" inputmode="numeric" value="0"></div><div class="big">–</div><div><label for="sb">${esc(l.them)}</label><input id="sb" type="number" min="0" inputmode="numeric" value="0"></div></div>
+ ${st.length?`<div class="lbl" id="wl">${esc(l.whoQ)}</div><div class="who" role="group" aria-labelledby="wl">${st.map(k=>`<button type="button" data-act="abs" data-k="${esc(k)}" aria-pressed="false">${esc(nm(k))}</button>`).join("")}</div>`:""}
+ <button class="btn" data-act="res">${esc(l.saveRes)}</button></div>`}
+function tableView(){const l=L();
+ if(s.mode==="sin")return `<div class="card"><h3>${esc(l.noTab)}</h3><p class="meta">${esc(l.noTabTxt)}</p><div class="big">🔥 3</div><p class="meta">${esc(l.streakT(3))}</p><button class="btn bib" data-act="on">${esc(l.turnOn)}</button></div>`;
+ const won=s.result&&s.result[0]>s.result[1],mine=[s.name,6+(s.result?1:0),93,19+(s.result?3+(won?1:0):0)],rows=LADDER.concat([mine]).sort((a,b)=>b[3]-a[3]);
+ return `<div class="card"><h3>${esc(l.tabTitle)}</h3><p class="note">${esc(l.tabRule)}</p><table><thead><tr><th>${l.pos}</th><th>${esc(l.teamC)}</th><th class="n">${esc(l.pj)}</th><th class="n">${esc(l.punt)}</th><th class="n">${esc(l.pts)}</th></tr></thead><tbody>
+ ${rows.map((r,i)=>`<tr class="${r===mine?"me":""}"><td>${i+1}</td><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}%</td><td class="n">${r[3]}</td></tr>`).join("")}</tbody></table>
+ <button class="btn alt" data-act="off">${esc(l.turnOff)}</button></div>`}
+function setup(){const l=L();sheet(`<h3 style="font-size:28px">${esc(l.setupT)}</h3><label for="tn">${esc(l.setupName)}</label><input id="tn" value="${esc(s.name)}">
+ <p style="font-weight:600;margin:16px 0 0">${esc(l.setupQ)}</p>
+ <button class="choice" data-act="mode" data-m="tabla"><b>${esc(l.withT)}</b>${esc(l.withD)}</button>
+ <button class="choice" data-act="mode" data-m="sin"><b>${esc(l.withoutT)}</b>${esc(l.withoutD)}</button>
+ <button class="choice" data-act="mode" data-m="nose"><b>${esc(l.undecided)}</b>${esc(l.undecidedD)}</button>`)}
+function sheet(html){$("sheet").innerHTML=html?`<div class="sheet"><div role="dialog" aria-modal="true">${html}</div></div>`:""}
+function labels(){const l=L();$("reset").textContent=l.resetB;$("ver").title=l.verT;$("ver").setAttribute("aria-label","v2. "+l.verT)}
+function render(focus){bar();nav();$("body").innerHTML={team:teamView,chal:chalView,match:matchView,table:tableView}[s.tab]();if(!s.mode&&!$("sheet").innerHTML)setup();
+ if(focus){const el=$("body").querySelector(focus);if(el)el.focus({preventScroll:true})}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=L(),a=b.dataset.act;
+ if(b.dataset.tab){s.tab=b.dataset.tab;log("tab: "+s.tab);toast("");render();return}
+ if(b.id==="es"||b.id==="en"){lang=b.id;if(!s.mode)sheet("");$("es").setAttribute("aria-pressed",lang==="es");$("en").setAttribute("aria-pressed",lang==="en");document.documentElement.lang=lang;labels();toast("");render();return}
+ if(b.id==="reset"){s=fresh();save();sheet("");toast("");render();return}
+ if(b.id==="ver"){const txt="second,event\n"+s.log.map(r=>`${r[0]},"${String(r[1]).replace(/"/g,'""')}"`).join("\n");navigator.clipboard.writeText(txt).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="v2",1200)}).catch(()=>{});return}
+ switch(a){
+ case"mode":{const v=$("tn").value.trim();if(v)s.name=v;s.mode=b.dataset.m;log("ladder choice: "+(s.mode==="tabla"?"WITH ladder":s.mode==="sin"?"NO ladder":"not sure (ladder on by default)"));sheet("");render();break}
+ case"go":setSt("me","ok");render('[data-act="go"]');toast(noteText());break;
+ case"cant":setSt("me","no");render('[data-act="cant"]');toast(noteText());break;
+ case"st":{const k=b.dataset.k;setSt(k,{pend:"ok",ok:"no",no:"pend"}[s.st[k]]);render(`[data-act="st"][data-k="${k}"]`);toast(noteText());break}
+ case"gk":s.gk=!s.gk;log("goalkeeper: "+(s.gk?"I can play in goal":"off"));render('[data-act="gk"]');break;
+ case"abs":b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));break;
+ case"remind":{log("opened WhatsApp reminder");sheet(`<h3 style="font-size:26px">${esc(l.waTitle)}</h3><div class="wa">${esc(waText())}</div><button class="btn" data-act="cp">${esc(l.copy)}</button><button class="btn alt" data-act="x">${esc(l.close)}</button>`);break}
+ case"cp":navigator.clipboard.writeText(waText()).then(()=>b.textContent=l.copied).catch(()=>{});log("copied reminder");break;
+ case"x":sheet("");render();break;
+ case"acc":s.chal="acc";log("accepted 5°B challenge");render();break;
+ case"oth":log("asked for another day (5°B)");s.chal="dec";render();break;
+ case"dec":s.chal="dec";log("declined 5°B challenge");render();break;
+ case"dare":{const r=RIVALS[+b.dataset.i][0];log("opened challenge form: "+r);sheet(`<h3 style="font-size:26px">${esc(l.form(r))}</h3>
+ <label for="fd">${esc(l.day)}</label><select id="fd">${l.days.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
+ <label for="fh">${esc(l.hour)}</label><select id="fh"><option>18:00</option><option>19:00</option><option>20:00</option></select>
+ <label for="fp">${esc(l.place)}</label><select id="fp"><option>Cancha Parque</option><option>Plaza (gratis)</option></select>
+ <p class="meta">${esc(l.split)}: ~ARS 6.000</p><button class="btn bib" data-act="send" data-r="${esc(r)}">${esc(l.send)}</button><button class="btn alt" data-act="x">${esc(l.cancel)}</button>`);break}
+ case"send":s.sent.push(b.dataset.r);log(`sent challenge: ${b.dataset.r} (${$("fd").value} ${$("fh").value}, ${$("fp").value})`);sheet("");render();break;
+ case"res":{const abs=[...document.querySelectorAll('[data-act="abs"][aria-pressed="true"]')].map(x=>x.dataset.k);
+  s.played=starters();s.absent=abs;s.result=[+$("sa").value||0,+$("sb").value||0,false];log(`result entered ${s.result[0]}-${s.result[1]}, showed ${s.played.length-abs.length}/${s.played.length}`+(abs.length?`, no-show: ${abs.join(" ")}`:""));render();
+  setTimeout(()=>{if(s.result){s.result[2]=true;save();if(s.tab==="match")render()}},1800);break}
+ case"on":s.mode="tabla";log("switched ladder ON");render();break;
+ case"off":s.mode="sin";log("switched ladder OFF");render();break;
+ }});
+labels();render();
+})();
+</script>
+</body>
+</html>
